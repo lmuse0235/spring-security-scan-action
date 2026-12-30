@@ -1,0 +1,32 @@
+# Gradle project: scan only (no build needed — the scanner reads sources),
+# report-only mode first so you can see findings before gating merges.
+name: Spring Security Scan
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  scan:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Spring Boot security scan (report only)
+        id: scan
+        uses: lmuse0235/spring-security-scan-action@v1
+        with:
+          path: .
+          # Start with "never", fix the High findings, then switch to High.
+          fail-on: never
+
+      - name: Upload report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: spring-security-report
+          path: ${{ steps.scan.outputs.report-path }}

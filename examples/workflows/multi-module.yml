@@ -1,0 +1,36 @@
+# Multi-module repo (Maven reactor or Gradle subprojects):
+# one scan job per module via a matrix, each with its own report artifact.
+name: Spring Security Scan
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  scan:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        module: [api, admin, worker]
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Scan ${{ matrix.module }}
+        id: scan
+        uses: lmuse0235/spring-security-scan-action@v1
+        with:
+          path: ${{ matrix.module }}
+          fail-on: High
+          report-path: spring-security-report-${{ matrix.module }}.md
+
+      - name: Upload report (${{ matrix.module }})
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: spring-security-report-${{ matrix.module }}
+          path: ${{ steps.scan.outputs.report-path }}

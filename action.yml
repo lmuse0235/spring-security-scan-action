@@ -1,0 +1,56 @@
+name: Spring Boot Security Scan
+description: >-
+  Static security self-check for Spring Boot APIs: broad permitAll, missing
+  authorization annotations, likely IDOR, mass assignment, secrets in logs or
+  code, wildcard CORS with credentials, exposed Actuator endpoints, disabled CSRF.
+author: L Muse
+branding:
+  icon: shield
+  color: green
+inputs:
+  path:
+    description: Directory to scan (your Spring Boot project root).
+    required: false
+    default: .
+  fail-on:
+    description: >-
+      Fail the job when a finding at or above this severity exists:
+      High, Medium, Low, or never (report only).
+    required: false
+    default: High
+  include-tests:
+    description: Also scan src/test (default skips test sources).
+    required: false
+    default: "false"
+  report-path:
+    description: Where to write the Markdown report, relative to the workspace.
+    required: false
+    default: spring-security-report.md
+  python-version:
+    description: Python version for actions/setup-python (scanner needs 3.10+).
+    required: false
+    default: "3.12"
+outputs:
+  findings:
+    description: Total number of findings.
+    value: ${{ steps.scan.outputs.findings }}
+  high:
+    description: Number of High-severity findings.
+    value: ${{ steps.scan.outputs.high }}
+  report-path:
+    description: Path of the Markdown report that was written.
+    value: ${{ steps.scan.outputs.report-path }}
+runs:
+  using: composite
+  steps:
+    - uses: actions/setup-python@v5
+      with:
+        python-version: ${{ inputs.python-version }}
+    - id: scan
+      shell: bash
+      env:
+        SCAN_PATH: ${{ inputs.path }}
+        FAIL_ON: ${{ inputs.fail-on }}
+        INCLUDE_TESTS: ${{ inputs.include-tests }}
+        REPORT_PATH: ${{ inputs.report-path }}
+      run: python3 "$GITHUB_ACTION_PATH/run_scan.py"
