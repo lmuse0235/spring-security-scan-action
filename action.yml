@@ -1,8 +1,6 @@
-name: Spring Boot Security Scan
-description: >-
-  Static security self-check for Spring Boot APIs: broad permitAll, missing
-  authorization annotations, likely IDOR, mass assignment, secrets in logs or
-  code, wildcard CORS with credentials, exposed Actuator endpoints, disabled CSRF.
+  name: Spring Boot Security Scan
+description: "Scan Spring Boot APIs for common security misconfigurations in CI. No setup, report-only."
+
 author: L Muse
 branding:
   icon: shield
