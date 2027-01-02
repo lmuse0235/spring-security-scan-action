@@ -1,4 +1,4 @@
-  name: Spring Boot Security Scan
+name: Spring Boot Security Scan
 description: "Scan Spring Boot APIs for common security misconfigurations in CI. No setup, report-only."
 
 author: L Muse
